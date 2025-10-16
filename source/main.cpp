@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
   std::cout << RO.numberBar;
   // The Game Loop architecture or design pattern.
   while (not animation.is_over()) {
-    animation.process_events();
+    animation.process_events(RO);
     animation.update();
     animation.render();
   }

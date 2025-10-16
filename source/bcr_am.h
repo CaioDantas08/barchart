@@ -8,13 +8,10 @@
 
 namespace fs = std::filesystem;
 
-enum Estado{
-
-    iniciar = 0,
-    bemvindo,
-    leitura,
-    corrida,
-    fim
+struct Estado{
+    bool bemvindo{true};
+    bool lendo{false};
+    bool correndo{false};    
 
 };
 
@@ -117,7 +114,7 @@ struct  RunningOpt
 
 class AnimationController {
     public:
-    void initialize(int argc, char* argv[] ,RunningOpt& RO){
+    void initialize(int argc, char* argv[] ,RunningOpt& RO){// tem que adicionar o help
         for (int i = 1; i < argc; i++) {
     std::string arg = argv[i];
     
@@ -145,10 +142,18 @@ class AnimationController {
       else {std::cerr << "File path " << dirpath.filename() << " does not exist."; break;}
     }
   }
+  
     }
 
-    void process_events(){
-
+    void process_events(RunningOpt RO, Estado& es){
+        if(es.bemvindo){
+            //Adicionar ler arquivo aqui
+        }else if(es.lendo){
+            //Esperar pelo enter tbm
+        }else{
+            //Tempo de espera  é aqui
+        }
+        
     }
 
     void update(){
