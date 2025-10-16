@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <fstream>
+#include <sstream>  
 
 enum Estado{
 
@@ -32,20 +34,19 @@ struct BarItem{
 
 };
 
-class Barchart {
+class BarChart{
     private:
     std::vector<BarItem> BarItens; // Vector de BarItem(itens do gráfico)
     std::string time_stamp; // Tempo em que os dados foram capturados
 
     public:
-
     // Métodos setters para acessar os elementos da classe
     void setTimeStamp(const std::string& time_stamp){
         this->time_stamp = time_stamp;
     }
 
     void setBarItens(const BarItem& BarItem){
-        BarItens.push_back(BarItem);
+        this->BarItens.push_back(BarItem);
     }
     // Ordenar em ordem decrescente após colocar todos os elementos(BarItens)
     void sortBarItens(){
@@ -64,7 +65,43 @@ class Barchart {
 
 };
 
-class Database {
+class DataBase{
+    private:
+    std::string title; // Titulo do gráfico
+    std::string label; // Rótulo 
+    std::string source; // A fonte da informação
+    std::vector<BarChart> ChartItens; // Vector de BarCharts(gráficos em determinados instantes)
+
+    public:
+    // Métodos setters para acessar os elementos da classe 
+    void setTitle(const std::string& title){
+        this->title = title;
+    }
+    void setLabel(const std::string& label){
+        this->label = label;
+    }
+    void setSource(const std::string& source){
+        this->source = source;
+    }
+    void setChartItens(const BarChart& ChartItem){
+        this->ChartItens.push_back(ChartItem);
+    }
+
+    // Métodos getters para retornar os elementos da classe
+    std::string getTitle() const{
+        return this->title;
+    }
+    
+    std::string getLabel() const{
+        return this->label;
+    }
+
+    std::string getSource() const{
+        return this->source;
+    }
+    const std::vector<BarChart>& getChartItens() const{
+        return this->ChartItens;
+    }
 
 };
 
