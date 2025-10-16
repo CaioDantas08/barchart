@@ -25,9 +25,11 @@ struct BarItem{
     BarItem(std::string label, int value, std::string category){ // Construtor padrão
 
          //Passando os elementos para os atributos
-       
-        
 
+         this->label{label};
+         this->value{value};
+         this->category{category};
+       
     }
 
 };
@@ -101,6 +103,103 @@ class DataBase{
         return this->ChartItens;
     }
 
+    bool parseLine(const std::string& line,
+                   std::string& time_stamp,
+                   std::string& bar_label, 
+                   std::string& other_info,
+                   int& value,
+                   std::string& category) {
+
+
+                int inicio{0};
+                while(line[inicio]!= ','){
+                    time_stamp += line[inicio];
+                    inicio++;
+                }
+
+                int inicio2 = inicio + 1;
+                while(line[inicio2]!= ','){
+                    bar_label += line[inicio2];
+                    inicio2++;
+                }    
+
+                int inicio3 = inicio2 + 1;
+                while(line[inicio3]!= ','){
+                    other_info += line[inicio3];
+                    inicio3++;
+                }
+
+                int inicio4 = inicio3 + 1;
+                std::string converte_value = "";
+                while(line[inicio4] != ','){
+                    converte_value+=line[inicio4];
+                    inicio4++;
+                }
+
+                value = std::stoi(converte_value);
+
+                int inicio5 = inicio4 + 1;
+                while(inicio5 < line.size()){
+                    category+=line[inicio5];
+                    inicio5++;
+                }
+                
+                return true;
+        
+                   }
+
+    //Ler o arquivo
+    bool readfile(const RunningOpt& RunningOption){
+        std::ifstream file(RunningOption.fileName);
+
+        if(!file.is_open()){
+            return false;
+        }
+
+       std::getline(file,title);
+       std::getline(file,label);
+       std::getline(file,source);
+
+       std::string line;
+       while(std::getline(file,line)){
+        if(line.empty()) continue;
+
+        int n_bars = std::stoi(line);
+
+        BarChart barchart;
+        std::string barchart_time_stamp;        
+
+        for (int i = 0; i < n_bars; i++){
+
+            if (!std::getline(file, line)) break;
+
+            std::string time_stamp;
+            std::string bar_label;
+            std::string other_info;
+            std::string category;
+            int value;
+
+            if(parseLine(line, time_stamp, bar_label, other_info, value, category)){
+                BarItem item(bar_label,value,category);
+                barchart.setBarItens(item);
+
+                if(barchart_time_stamp.empty()){
+                    barchart_time_stamp = time_stamp;
+                }
+
+            }
+        }
+        
+        barchart.setTimeStamp(barchart_time_stamp);
+        barchart.sortBarItens();
+        ChartItens.push_back(barchart);
+
+       }
+
+       file.close();
+       return true;
+    }
+
 };
 
 struct  RunningOpt
@@ -113,6 +212,9 @@ struct  RunningOpt
 
 
 class AnimationController {
+    private:
+    DataBase database;
+
     public:
     void initialize(int argc, char* argv[] ,RunningOpt& RO){// tem que adicionar o help
         for (int i = 1; i < argc; i++) {
