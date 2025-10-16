@@ -3,12 +3,15 @@
 #include <vector>
 #include <algorithm>
 #include <fstream>
-#include <sstream>  
+#include <sstream>
+#include <filesystem>
+
+namespace fs = std::filesystem;
 
 enum Estado{
 
     iniciar = 0,
-    bem-vindo,
+    bemvindo,
     leitura,
     corrida,
     fim
@@ -26,9 +29,7 @@ struct BarItem{
 
          //Passando os elementos para os atributos
        
-         this->label{label};
-         this->value{value};
-         this->category{category};
+        
 
     }
 
@@ -105,11 +106,45 @@ class DataBase{
 
 };
 
+struct  RunningOpt
+{
+    std::string fileName;
+    int numberBar = 5;
+    int fps = 24;
+};
+
+
 
 class AnimationController {
-
-    void initialize(int argc, **char argv){
-
+    public:
+    void initialize(int argc, char* argv[] ,RunningOpt& RO){
+        for (int i = 1; i < argc; i++) {
+    std::string arg = argv[i];
+    
+    if (arg == "-b") {
+        
+        if(i+1 < argc){
+         RO.numberBar = std::stoi(argv[i+1]);
+         i++;
+        }else{
+            std::cerr << "Missing argument";
+        }
+      
+    }
+    else if (arg == "-f") {
+        if(i+1 < argc){
+            RO.fps = std::stoi(argv[i+1]);
+            i++;
+        }else{
+            std::cerr << "Missing argument";
+        }
+      
+    }else if (arg[0] != '-') {
+      fs::path dirpath = argv[i];
+      if (fs::exists(dirpath)) {RO.fileName = dirpath;}
+      else {std::cerr << "File path " << dirpath.filename() << " does not exist."; break;}
+    }
+  }
     }
 
     void process_events(){
@@ -126,7 +161,7 @@ class AnimationController {
 
     bool is_over(){
 
-        
+        return false;
     }
 
 

@@ -36,10 +36,10 @@
 
 int main(int argc, char **argv) {
   AnimationController animation;
-
+  RunningOpt RO;
   // Parse CLI options or .INI file.
-  animation.initialize(argc, argv);
-
+  animation.initialize(argc, argv,RO);
+  std::cout << RO.numberBar;
   // The Game Loop architecture or design pattern.
   while (not animation.is_over()) {
     animation.process_events();
