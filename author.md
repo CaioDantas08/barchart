@@ -7,6 +7,8 @@ Breve descrição do projeto.
 
 <!-- TODO -->
 Indique o nome do autor e email.
+Caio Dantas Martins
+caiowillame08@gmail.com
 
 # Problems found or limitations
 
