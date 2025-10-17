@@ -43,12 +43,12 @@ int main(int argc, char **argv) {
   Estado estado;
   // Parse CLI options or .INI file.
   animation.initialize(argc, argv,RO);
-  //animation.process_events(RO, estado);
-  //animation.process_events(RO, estado);
+  animation.process_events(RO, estado);
+  animation.process_events(RO, estado);
   //animation.update(RO);
 
   // The Game Loop architecture or design pattern.
-   while (not animation.is_over()) {
+   while (!animation.is_over()) {
      animation.process_events(RO, estado);
      animation.update();
      animation.render(RO);

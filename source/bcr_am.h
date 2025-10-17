@@ -345,12 +345,14 @@ class AnimationController {
 
     void update(){
         currentframe++;
-        if(currentframe >= database.getChartItens().size()) over = true;
+       
     }
 
     void render(RunningOpt RO){
         //Substituir os numeros  para um so que o usario possa escolher
         //Aqui que vai incrementar para animacao
+        std::cout << "\033[H";
+
         BarChart barra = database.getChartItens().at(currentframe);
         
         std::cout << std::endl;
@@ -371,6 +373,7 @@ class AnimationController {
 
         int maxTamBarra = 60;
         for(int i = 0; i  < RO.numberBar; i++){
+            std::cout << "\033[K";
             double div = (static_cast<double>(barra.getBarItens().at(i).value) / barra.getBarItens().at(0).value);
             float tamBarra =  div * maxTamBarra; 
             for(int k = 0; k < tamBarra; k++){
@@ -401,8 +404,10 @@ class AnimationController {
     }
 
     bool is_over(){
-
-        return over;
+         if(currentframe < database.getChartItens().size()-1){
+            return false;
+         }
+        return true;
     }
 
 
