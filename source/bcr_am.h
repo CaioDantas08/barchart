@@ -257,7 +257,12 @@ void bemvindo2(DataBase db,RunningOpt RO){
     std::cout << Color::tcolor(">>> Input file successfuly read.",Color::GREEN,Color::BOLD) << std::endl << std::endl;
 
     //Diz quantos charts tem e quantas barras ao total
-    const BarChart cha = db.getChartItens().at(1);
+    if (db.getChartItens().empty()){
+    std::cerr << "Erro: Nenhum dado foi carregado!" << std::endl;
+    return;
+    }
+   
+    const BarChart cha = db.getChartItens().at(0);
     int n_bars = cha.getBarItens().size();
     int n_categories = db.getUniqueCategories().size();
     
@@ -283,6 +288,8 @@ void bemvindo2(DataBase db,RunningOpt RO){
 
 class AnimationController {
     private:
+    int currentframe{0};
+    bool over{false};
     DataBase database;
     public:
     void initialize(int argc, char* argv[] ,RunningOpt& RO){// tem que adicionar o help
@@ -336,10 +343,15 @@ class AnimationController {
         
     }
 
-    void update(RunningOpt RO){
+    void update(){
+        currentframe++;
+        if(currentframe >= database.getChartItens().size()) over = true;
+    }
+
+    void render(RunningOpt RO){
         //Substituir os numeros  para um so que o usario possa escolher
         //Aqui que vai incrementar para animacao
-        BarChart barra = database.getChartItens().at(0);
+        BarChart barra = database.getChartItens().at(currentframe);
         
         std::cout << std::endl;
         //center
@@ -388,13 +400,9 @@ class AnimationController {
 
     }
 
-    void render(){
-
-    }
-
     bool is_over(){
 
-        return false;
+        return over;
     }
 
 

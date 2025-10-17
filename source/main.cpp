@@ -31,7 +31,8 @@
  */
 
 #include <cstdlib> // EXIT_SUCCESS
-
+#include <chrono>
+#include <thread>
 #include "bcr_am.h"
 
 //deixar a font-size do termianl 20 para default
@@ -42,15 +43,18 @@ int main(int argc, char **argv) {
   Estado estado;
   // Parse CLI options or .INI file.
   animation.initialize(argc, argv,RO);
- animation.process_events(RO, estado);
-  animation.process_events(RO, estado);
-  animation.update(RO);
+  //animation.process_events(RO, estado);
+  //animation.process_events(RO, estado);
+  //animation.update(RO);
+
   // The Game Loop architecture or design pattern.
-  // while (not animation.is_over()) {
-  //   animation.process_events(RO, estado);
-  //   animation.update();
-  //   animation.render();
-  // }
+   while (not animation.is_over()) {
+     animation.process_events(RO, estado);
+     animation.update();
+     animation.render(RO);
+
+     std::this_thread::sleep_for(std::chrono::milliseconds(1000/RO.fps));
+   }
 
   return EXIT_SUCCESS;
 }
