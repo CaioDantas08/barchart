@@ -327,13 +327,18 @@ class AnimationController {
         }else if(es.lendo){
             bemvindo2(database,RO);
             //Esperar pelo enter tbm
+            es.lendo = false;
         }else{
             //Tempo de espera  é aqui
         }
         
     }
 
-    void update(){
+    void update(RunningOpt RO){
+    
+        std::cout << Color::tcolor("████████████████████████████████████",Color::BLUE,Color::BOLD) << std::endl;
+   
+    
 
     }
 
