@@ -1,6 +1,6 @@
 The most populous cities in the world from 1500 to 2018
 Population (thousands)
-Source: SEDAC; United Nations; Demographia
+SEDAC; United Nations; Demographia
 
 12
 1500,Beijing,China,672,East Asia

@@ -3,8 +3,10 @@
 #include <vector>
 #include <algorithm>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <filesystem>
+#include "text_color.h"//nao consegui incluir quando text_color.h tava na libs ver isso depois
 
 namespace fs = std::filesystem;
 
@@ -34,9 +36,9 @@ struct BarItem{
 
          //Passando os elementos para os atributos
 
-         this->label;
-         this->value;
-         this->category;
+         this->label = label;
+         this->value = value;
+         this->category = category;
        
     }
 
@@ -47,7 +49,7 @@ class BarChart{
     private:
     std::vector<BarItem> BarItens; // Vector de BarItem(itens do gráfico)
     std::string time_stamp; // Tempo em que os dados foram capturados
-
+    
     public:
     // Métodos setters para acessar os elementos da classe
     void setTimeStamp(const std::string& time_stamp){
@@ -57,6 +59,7 @@ class BarChart{
     void setBarItens(const BarItem& BarItem){
         this->BarItens.push_back(BarItem);
     }
+
     // Ordenar em ordem decrescente após colocar todos os elementos(BarItens)
     void sortBarItens(){
         std::sort(BarItens.begin(),BarItens.end(),[](const BarItem& a, const BarItem& b){
@@ -68,12 +71,9 @@ class BarChart{
         return this->time_stamp;
     }
 
+
     const std::vector<BarItem>& getBarItens() const{
         return this->BarItens;
-    }
-
-    int getSize(){
-        return BarItens.size();
     }
 
 
@@ -85,6 +85,7 @@ class DataBase{
     std::string label; // Rótulo 
     std::string source; // A fonte da informação
     std::vector<BarChart> ChartItens; // Vector de BarCharts(gráficos em determinados instantes)
+    std::set<std::string> uniqueCategories; // Categorias
 
     public:
     // Métodos setters para acessar os elementos da classe 
@@ -101,6 +102,9 @@ class DataBase{
         this->ChartItens.push_back(ChartItem);
     }
 
+     void setUniqueCategories(const std::string& category){
+        this ->uniqueCategories.insert(category);
+    }   
     // Métodos getters para retornar os elementos da classe
     std::string getTitle() const{
         return this->title;
@@ -110,11 +114,16 @@ class DataBase{
         return this->label;
     }
 
+
     std::string getSource() const{
         return this->source;
     }
     const std::vector<BarChart>& getChartItens() const{
         return this->ChartItens;
+    }
+
+    const std::set<std::string>& getUniqueCategories() const{
+        return this -> uniqueCategories;
     }
    
     bool parseLine(const std::string& line,
@@ -197,7 +206,7 @@ class DataBase{
             if(parseLine(line, time_stamp, bar_label, other_info, value, category)){
                 BarItem item(bar_label,value,category);
                 barchart.setBarItens(item);
-
+                setUniqueCategories(item.category);
                 if(barchart_time_stamp.empty()){
                     barchart_time_stamp = time_stamp;
                 }
@@ -218,21 +227,54 @@ class DataBase{
 };
 
 
+
+
+////////////////////////botar em outro arquivo////////////////////
 void bemvindo1(RunningOpt RO){
+    std::cout << std::endl;
     for(int i = 0; i < 50;i++){
     std::cout << "=";
     }
+    std::cout << std::endl;
 
-    std::cout << "Welcome to the Bar Chart Race v1.0\n";
-    std::cout << "Copyright (C) 2020, Selan R. dos Santos\n";
+    std::cout << "  Welcome to the Bar Chart Race v1.0\n";
+    std::cout << "  Copyright (C) 2020, Selan R. dos Santos\n";
 
     for(int i = 0; i < 50;i++){
     std::cout << "=";
     }
+    std::cout << std::endl;
+    std::cout << std::endl;
 
-    std::cout << '>>> Preparing to read input file "' << RO.fileName << '"\n';
-    std::cout << ">>> Processing data, please wait.";
+    std::cout << Color::tcolor(">>> Preparing to read input file ",Color::GREEN,Color::BOLD) << 
+    Color::tcolor("\"",Color::GREEN,Color::BOLD) << Color::tcolor(RO.fileName,Color::GREEN,Color::BOLD) << Color::tcolor("\"",Color::GREEN) << std::endl << std::endl;
+    std::cout << Color::tcolor(">>> Processing data, please wait.",Color::GREEN,Color::BOLD) << std::endl;
 }
+
+void bemvindo2(DataBase db,RunningOpt RO){
+
+    std::cout << Color::tcolor(">>> Input file successfuly read.",Color::GREEN,Color::BOLD) << std::endl << std::endl;
+
+    //Diz quantos charts tem e quantas barras ao total
+    const BarChart cha = db.getChartItens().at(1);
+    int n_bars = cha.getBarItens().size();
+    int n_categories = db.getUniqueCategories().size();
+    
+    std::cout << Color::tcolor(">>> We have ",Color::GREEN,Color::BOLD) << 
+    Color::tcolor("\"",Color::GREEN,Color::BOLD) << Color::tcolor(std::to_string(db.getChartItens().size()),Color::GREEN,Color::BOLD) 
+    << Color::tcolor("\"",Color::GREEN,Color::BOLD) << Color::tcolor(" charts, each with ",Color::GREEN,Color::BOLD) << 
+    Color::tcolor("\"",Color::GREEN,Color::BOLD) << Color::tcolor(std::to_string(n_bars),Color::GREEN,Color::BOLD) 
+    << Color::tcolor("\" bars",Color::GREEN,Color::BOLD)  << std::endl << std::endl;
+
+    std::cout << Color::tcolor(">>> Animation speed is: ",Color::GREEN,Color::BOLD) << Color::tcolor(std::to_string(RO.fps), Color::GREEN,Color::BOLD) << std::endl;
+    std::cout << Color::tcolor(">>> Title: ",Color::GREEN,Color::BOLD) << Color::tcolor(db.getTitle(), Color::GREEN,Color::BOLD) << std::endl;
+    std::cout << Color::tcolor(">>> Value is: ",Color::GREEN,Color::BOLD) << Color::tcolor(db.getLabel(), Color::GREEN,Color::BOLD) << std::endl;
+    std::cout << Color::tcolor(">>> Source: ",Color::GREEN,Color::BOLD) << Color::tcolor(db.getSource(), Color::GREEN,Color::BOLD) << std::endl;
+    std::cout << Color::tcolor(">>> # of categories found: ",Color::GREEN,Color::BOLD) << Color::tcolor(std::to_string(n_categories), Color::GREEN,Color::BOLD) << std::endl;
+    std::cout << Color::tcolor(">>> Press enter to begin the animation.",Color::GREEN,Color::BOLD) << std::endl;
+    std::cin.get();
+}
+
 
 
 
@@ -283,6 +325,7 @@ class AnimationController {
             es.lendo = true;
 
         }else if(es.lendo){
+            bemvindo2(database,RO);
             //Esperar pelo enter tbm
         }else{
             //Tempo de espera  é aqui

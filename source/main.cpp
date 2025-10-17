@@ -34,13 +34,15 @@
 
 #include "bcr_am.h"
 
+
 int main(int argc, char **argv) {
   AnimationController animation;
   RunningOpt RO;
   Estado estado;
   // Parse CLI options or .INI file.
   animation.initialize(argc, argv,RO);
- 
+ animation.process_events(RO, estado);
+  animation.process_events(RO, estado);
   // The Game Loop architecture or design pattern.
   // while (not animation.is_over()) {
   //   animation.process_events(RO, estado);
