@@ -6,6 +6,7 @@
 #include <set>
 #include <sstream>
 #include <filesystem>
+#include <stdlib.h>
 #include "text_color.h"//nao consegui incluir quando text_color.h tava na libs ver isso depois
 
 namespace fs = std::filesystem;
@@ -327,6 +328,7 @@ class AnimationController {
         }else if(es.lendo){
             bemvindo2(database,RO);
             //Esperar pelo enter tbm
+            system("clear");
             es.lendo = false;
         }else{
             //Tempo de espera  é aqui
@@ -335,8 +337,52 @@ class AnimationController {
     }
 
     void update(RunningOpt RO){
-    
-        std::cout << Color::tcolor("████████████████████████████████████",Color::BLUE,Color::BOLD) << std::endl;
+        //Substituir os numeros  para um so que o usario possa escolher
+        //Aqui que vai incrementar para animacao
+        BarChart barra = database.getChartItens().at(0);
+        
+        std::cout << std::endl;
+        //center
+        for(int i = 0; i < 55 - database.getTitle().size()/2;i++){
+            std::cout<< " ";
+        }
+        std::cout << Color::tcolor(database.getTitle(),Color::BRIGHT_BLUE) << std::endl;
+
+        std::cout << std::endl;
+
+        for(int i = 0; i < 50 - barra.getTimeStamp().size()/2;i++){
+            std::cout<< " ";
+        }
+
+        std::cout << Color::tcolor("Time Stamp: ", Color::BRIGHT_BLUE) << Color::tcolor(barra.getTimeStamp(),Color::BRIGHT_BLUE) << std::endl << std::endl;
+
+
+        int maxTamBarra = 60;
+        for(int i = 0; i  < RO.numberBar; i++){
+            double div = (static_cast<double>(barra.getBarItens().at(i).value) / barra.getBarItens().at(0).value);
+            float tamBarra =  div * maxTamBarra; 
+            for(int k = 0; k < tamBarra; k++){
+                std::cout << Color::tcolor("█",Color::BRIGHT_GREEN,Color::BOLD);//A cor tem que mudar dependendo da categoria para isso tem que fazer uma liste cores e relacionar com a categoria
+            }
+            std::cout << " " << Color::tcolor(barra.getBarItens().at(i).label, Color::BRIGHT_RED,Color::BOLD) << "  [" <<  barra.getBarItens().at(i).value <<"]";
+            std::cout << std::endl << std::endl;
+
+        }
+
+        //Aqui tem que representar os numeros   
+         for(int i = 0; i < 114;i++){
+            std::cout<< Color::tcolor("-",Color::BOLD);
+        }
+        std::cout << std::endl << std::endl;
+        std::cout << Color::tcolor(database.getLabel(),Color::BRIGHT_YELLOW);
+        std::cout << std::endl << std::endl;
+
+        std::cout << Color::tcolor(database.getSource(),Color::BOLD);
+        std::cout << std::endl;
+
+        for(int i = 0; i < database.getUniqueCategories().size();i++){
+            //Aqui botar as categorias e sua cor
+        }
    
     
 
