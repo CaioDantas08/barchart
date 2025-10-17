@@ -15,6 +15,14 @@ struct Estado{
 
 };
 
+struct  RunningOpt
+{
+    std::string fileName;
+    int numberBar = 5;
+    int fps = 24;
+};
+
+
 struct BarItem{
     
     //std:: string other_info; // Informação sobre o dado que não será usado na vizualização
@@ -26,13 +34,14 @@ struct BarItem{
 
          //Passando os elementos para os atributos
 
-         this->label{label};
-         this->value{value};
-         this->category{category};
+         this->label;
+         this->value;
+         this->category;
        
     }
 
 };
+
 
 class BarChart{
     private:
@@ -62,6 +71,11 @@ class BarChart{
     const std::vector<BarItem>& getBarItens() const{
         return this->BarItens;
     }
+
+    int getSize(){
+        return BarItens.size();
+    }
+
 
 };
 
@@ -102,7 +116,7 @@ class DataBase{
     const std::vector<BarChart>& getChartItens() const{
         return this->ChartItens;
     }
-
+   
     bool parseLine(const std::string& line,
                    std::string& time_stamp,
                    std::string& bar_label, 
@@ -147,11 +161,12 @@ class DataBase{
                 return true;
         
                    }
-
+   
     //Ler o arquivo
-    bool readfile(const RunningOpt& RunningOption){
+    bool readfile(RunningOpt& RunningOption){
+        
         std::ifstream file(RunningOption.fileName);
-
+    
         if(!file.is_open()){
             return false;
         }
@@ -195,26 +210,37 @@ class DataBase{
         ChartItens.push_back(barchart);
 
        }
-
+     
        file.close();
        return true;
     }
 
 };
 
-struct  RunningOpt
-{
-    std::string fileName;
-    int numberBar = 5;
-    int fps = 24;
-};
+
+void bemvindo1(RunningOpt RO){
+    for(int i = 0; i < 50;i++){
+    std::cout << "=";
+    }
+
+    std::cout << "Welcome to the Bar Chart Race v1.0\n";
+    std::cout << "Copyright (C) 2020, Selan R. dos Santos\n";
+
+    for(int i = 0; i < 50;i++){
+    std::cout << "=";
+    }
+
+    std::cout << '>>> Preparing to read input file "' << RO.fileName << '"\n';
+    std::cout << ">>> Processing data, please wait.";
+}
+
+
 
 
 
 class AnimationController {
     private:
     DataBase database;
-
     public:
     void initialize(int argc, char* argv[] ,RunningOpt& RO){// tem que adicionar o help
         for (int i = 1; i < argc; i++) {
@@ -244,12 +270,18 @@ class AnimationController {
       else {std::cerr << "File path " << dirpath.filename() << " does not exist."; break;}
     }
   }
-  
+    
     }
 
     void process_events(RunningOpt RO, Estado& es){
         if(es.bemvindo){
             //Adicionar ler arquivo aqui
+            //dar um cout que esta preparando para ler o arquivo
+            bemvindo1(RO);
+            database.readfile(RO);
+            es.bemvindo = false;
+            es.lendo = true;
+
         }else if(es.lendo){
             //Esperar pelo enter tbm
         }else{

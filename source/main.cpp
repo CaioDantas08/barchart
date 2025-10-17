@@ -40,13 +40,13 @@ int main(int argc, char **argv) {
   Estado estado;
   // Parse CLI options or .INI file.
   animation.initialize(argc, argv,RO);
-  std::cout << RO.numberBar;
+ 
   // The Game Loop architecture or design pattern.
-  while (not animation.is_over()) {
-    animation.process_events(RO, estado);
-    animation.update();
-    animation.render();
-  }
+  // while (not animation.is_over()) {
+  //   animation.process_events(RO, estado);
+  //   animation.update();
+  //   animation.render();
+  // }
 
   return EXIT_SUCCESS;
 }
