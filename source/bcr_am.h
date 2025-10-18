@@ -3,6 +3,7 @@
 #include <vector>
 #include <algorithm>
 #include <fstream>
+#include <cstdlib> 
 #include <set>
 #include <sstream>
 #include <filesystem>
@@ -24,6 +25,8 @@ struct  RunningOpt
     std::string fileName;
     int numberBar = 5;
     int fps = 24;
+    int width = 114;
+    int height = 31;
 };
 
 
@@ -245,6 +248,23 @@ class DataBase{
 
 
 ////////////////////////botar em outro arquivo////////////////////
+void help(){
+std::cout << "Usage: bcr [<options>] <input_data_file>" << std::endl
+    << "  Bar Chart Race options:" << std::endl
+    << "      -b <num>  Maximum number of bars in a single chart." << std::endl
+    << "                The valid range depends on the terminal's height and font size. Default value is 5." << std::endl
+    << "      -f <num>  Animation speed in frames per second (fps)." << std::endl
+    << "                Valid range is [1, 48]. Default value is 24." << std::endl
+    << "      -w <num>  Width of the screen in characters." << std::endl
+    << "                This should be the number of characters that fit horizontally in the terminal. Default value is 114." << std::endl
+    << Color::tcolor("                WARNING: IF THE VALUES DIFFER, IT MAY CAUSE VISUAL ISSUES", Color::BOLD) << std::endl
+    << "      -a <num>  Height of the screen in characters." << std::endl
+    << "                This should be the number of characters that fit vertically in the terminal. Default value is 31." << std::endl
+    << Color::tcolor("                WARNING: IF THE VALUES DIFFER, IT MAY CAUSE VISUAL ISSUES", Color::BOLD) << std::endl;
+
+
+}
+
 void bemvindo1(RunningOpt RO){
     std::cout << std::endl;
     for(int i = 0; i < 50;i++){
@@ -295,8 +315,6 @@ void bemvindo2(DataBase db,RunningOpt RO){
     std::cin.get();
 }
 
-
-
 void corCategorias(DataBase& db){
     for(int i = 0; i  < db.getUniqueCategories().size(); i++){
         int cor = i;
@@ -310,6 +328,20 @@ void corCategorias(DataBase& db){
 }
 
 
+void checkNumberMaxBar(RunningOpt& RO, DataBase db){
+   if((RO.numberBar*2)+10 > RO.height){
+     const BarChart cha = db.getChartItens().at(0);
+    int n_bars = cha.getBarItens().size();
+        if((RO.height-10)/2 > n_bars){
+            RO.numberBar = n_bars;
+        }else{
+            RO.numberBar = (RO.height-10)/2;
+        }
+    
+   }
+}
+
+
 
 
 class AnimationController {
@@ -318,7 +350,13 @@ class AnimationController {
     bool over{false};
     DataBase database;
     public:
-    void initialize(int argc, char* argv[] ,RunningOpt& RO){// tem que adicionar o help
+    void initialize(int argc, char* argv[] ,RunningOpt& RO){
+    
+    if(argc == 1){
+        
+        help();
+        exit(0);
+    }
         for (int i = 1; i < argc; i++) {
     std::string arg = argv[i];
     
@@ -326,9 +364,6 @@ class AnimationController {
         
         if(i+1 < argc){
          RO.numberBar = std::stoi(argv[i+1]);
-         if(RO.numberBar > 10){
-            RO.numberBar = 9;
-         }
          i++;
         }else{
             std::cerr << "Missing argument";
@@ -343,6 +378,23 @@ class AnimationController {
             std::cerr << "Missing argument";
         }
       
+    }else if(arg == "-w"){
+        if(i+1 < argc){
+            RO.width = std::stoi(argv[i+1]);
+            i++;
+        }else{
+            std::cerr << "Missing argument";
+        }
+    }else if(arg == "-a"){
+        if(i+1 < argc){
+            RO.height = std::stoi(argv[i+1]);
+            i++;
+        }else{
+            std::cerr << "Missing argument";
+        }
+    }else if(arg == "-h"){
+        help();
+        exit(0);
     }else if (arg[0] != '-') {
       fs::path dirpath = argv[i];
       if (fs::exists(dirpath)) {RO.fileName = dirpath;}
@@ -359,6 +411,7 @@ class AnimationController {
             bemvindo1(RO);
             database.readfile(RO);
             corCategorias(database);
+            checkNumberMaxBar(RO,database);
             es.bemvindo = false;
             es.lendo = true;
 
@@ -381,28 +434,28 @@ class AnimationController {
     void render(RunningOpt RO){
         //Substituir os numeros  para um so que o usario possa escolher
         //Aqui que vai incrementar para animacao
-
+        
         std::cout << "\033[H";
 
         BarChart barra = database.getChartItens().at(currentframe);
         
         std::cout << std::endl;
         //center
-        for(int i = 0; i < 55 - database.getTitle().size()/2;i++){
+        for(int i = 0; i < (RO.width/2) - database.getTitle().size()/2;i++){
             std::cout<< " ";
         }
         std::cout << Color::tcolor(database.getTitle(),Color::BRIGHT_BLUE) << std::endl;
 
         std::cout << std::endl;
 
-        for(int i = 0; i < 50 - barra.getTimeStamp().size()/2;i++){
+        for(int i = 0; i < (RO.width/2) - (barra.getTimeStamp().size()+12)/2;i++){
             std::cout<< " ";
         }
 
         std::cout << Color::tcolor("Time Stamp: ", Color::BRIGHT_BLUE) << Color::tcolor(barra.getTimeStamp(),Color::BRIGHT_BLUE) << std::endl << std::endl;
 
 
-        int maxTamBarra = 60;
+        int maxTamBarra = (RO.width/2) + (RO.width/10);
         for(int i = 0; i  < RO.numberBar; i++){
             std::cout << "\033[K";
 
@@ -419,7 +472,7 @@ class AnimationController {
         }
 
         //Aqui tem que representar os numeros   
-         for(int i = 0; i < 114;i++){
+         for(int i = 0; i < RO.width;i++){
             std::cout<< Color::tcolor("-",Color::BOLD);
         }
         std::cout << std::endl << std::endl;
@@ -429,12 +482,14 @@ class AnimationController {
         std::cout << Color::tcolor(database.getSource(),Color::BOLD);
         std::cout << std::endl;
 
+        if(RO.width > database.getUniqueCategories().size()*4){
         for(int i = 0; i < database.getUniqueCategories().size();i++){
             //Aqui botar as categorias e sua cor
             auto pointer =  database.getUniqueCategories().begin();
             std::advance(pointer,i);
             std::cout << Color::tcolor("█",database.getColorCategories().at(*pointer),Color::BOLD) << ": " << Color::tcolor(*pointer,database.getColorCategories().at(*pointer),Color::BOLD);
             std::cout << " ";
+        }
         }
    
     
