@@ -6,6 +6,7 @@
 #include <set>
 #include <sstream>
 #include <filesystem>
+#include <unordered_map>
 #include <stdlib.h>
 #include "text_color.h"//nao consegui incluir quando text_color.h tava na libs ver isso depois
 
@@ -86,7 +87,10 @@ class DataBase{
     std::string label; // Rótulo 
     std::string source; // A fonte da informação
     std::vector<BarChart> ChartItens; // Vector de BarCharts(gráficos em determinados instantes)
+    
     std::set<std::string> uniqueCategories; // Categorias
+    //std::vector<Color::value_t> colorCategories; //Cor Categoria
+    std::unordered_map<std::string,Color::value_t> colorCategories;
 
     public:
     // Métodos setters para acessar os elementos da classe 
@@ -106,6 +110,12 @@ class DataBase{
      void setUniqueCategories(const std::string& category){
         this ->uniqueCategories.insert(category);
     }   
+
+    void setColorCategories(const std::string& category, const Color::value_t& cor){
+        this ->colorCategories[category] = cor;
+    }
+
+    
     // Métodos getters para retornar os elementos da classe
     std::string getTitle() const{
         return this->title;
@@ -125,6 +135,10 @@ class DataBase{
 
     const std::set<std::string>& getUniqueCategories() const{
         return this -> uniqueCategories;
+    }
+
+    const std::unordered_map<std::string, Color::value_t>& getColorCategories() const{
+        return this -> colorCategories;
     }
    
     bool parseLine(const std::string& line,
@@ -283,6 +297,18 @@ void bemvindo2(DataBase db,RunningOpt RO){
 
 
 
+void corCategorias(DataBase& db){
+    for(int i = 0; i  < db.getUniqueCategories().size(); i++){
+        int cor = i;
+        while(cor >= Color::color_list.size()){
+            cor = cor - Color::color_list.size();
+        }
+        auto pointer =  db.getUniqueCategories().begin();
+        std::advance(pointer,i);
+        db.setColorCategories(*pointer, Color::color_list[cor]);
+    }
+}
+
 
 
 
@@ -300,6 +326,9 @@ class AnimationController {
         
         if(i+1 < argc){
          RO.numberBar = std::stoi(argv[i+1]);
+         if(RO.numberBar > 10){
+            RO.numberBar = 9;
+         }
          i++;
         }else{
             std::cerr << "Missing argument";
@@ -323,12 +352,13 @@ class AnimationController {
     
     }
 
-    void process_events(RunningOpt RO, Estado& es){
+    void process_events(RunningOpt& RO, Estado& es){
         if(es.bemvindo){
             //Adicionar ler arquivo aqui
             //dar um cout que esta preparando para ler o arquivo
             bemvindo1(RO);
             database.readfile(RO);
+            corCategorias(database);
             es.bemvindo = false;
             es.lendo = true;
 
@@ -351,6 +381,7 @@ class AnimationController {
     void render(RunningOpt RO){
         //Substituir os numeros  para um so que o usario possa escolher
         //Aqui que vai incrementar para animacao
+
         std::cout << "\033[H";
 
         BarChart barra = database.getChartItens().at(currentframe);
@@ -374,12 +405,15 @@ class AnimationController {
         int maxTamBarra = 60;
         for(int i = 0; i  < RO.numberBar; i++){
             std::cout << "\033[K";
+
+            std::string n_cat = barra.getBarItens().at(i).category;
+
             double div = (static_cast<double>(barra.getBarItens().at(i).value) / barra.getBarItens().at(0).value);
             float tamBarra =  div * maxTamBarra; 
             for(int k = 0; k < tamBarra; k++){
-                std::cout << Color::tcolor("█",Color::BRIGHT_GREEN,Color::BOLD);//A cor tem que mudar dependendo da categoria para isso tem que fazer uma liste cores e relacionar com a categoria
+                std::cout << Color::tcolor("█",database.getColorCategories().at(n_cat),Color::BOLD);//A cor tem que mudar dependendo da categoria para isso tem que fazer uma liste cores e relacionar com a categoria
             }
-            std::cout << " " << Color::tcolor(barra.getBarItens().at(i).label, Color::BRIGHT_RED,Color::BOLD) << "  [" <<  barra.getBarItens().at(i).value <<"]";
+            std::cout << " " << Color::tcolor(barra.getBarItens().at(i).label, database.getColorCategories().at(n_cat),Color::BOLD) << "  [" <<  barra.getBarItens().at(i).value <<"]";
             std::cout << std::endl << std::endl;
 
         }
@@ -397,6 +431,10 @@ class AnimationController {
 
         for(int i = 0; i < database.getUniqueCategories().size();i++){
             //Aqui botar as categorias e sua cor
+            auto pointer =  database.getUniqueCategories().begin();
+            std::advance(pointer,i);
+            std::cout << Color::tcolor("█",database.getColorCategories().at(*pointer),Color::BOLD) << ": " << Color::tcolor(*pointer,database.getColorCategories().at(*pointer),Color::BOLD);
+            std::cout << " ";
         }
    
     
