@@ -41,3 +41,5 @@ Program handles errors properly | 10 | 10
 
 <!-- TODO -->
 Indique aqui como compilar e executar seu programa.
+./bcr -b 12 -f 100   ./bcr_dataset/data/brands.txt
+g++ -std=c++17  bcram.h charItens.h database.h  main.cpp -o bcr 
