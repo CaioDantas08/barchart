@@ -9,51 +9,62 @@
 #include <filesystem>
 #include <unordered_map>
 #include <stdlib.h>
+#include <cmath>
 #include "text_color.h"
 #include <filesystem>
 #include "database.h"
 
 namespace fs = std::filesystem;
 
+/*!
+ * Associates each unique category with a certain color.
 
-
-
-
-
-
-////////////////////////botar em outro arquivo////////////////////
+ * If there is more categories than colors in the list then
+ * all categories will be assinged white.
+ * 
+ * @param db Reference to the Database containing the categories
+ * and storing the color mapping.
+ */
 
 void corCategorias(DataBase& db){
+    if(db.getUniqueCategories().size() < Color::color_list.size()){
     for(int i = 0; i  < db.getUniqueCategories().size(); i++){
         int cor = i;
-        while(cor >= Color::color_list.size()){
-            cor = cor - Color::color_list.size();
-        }
         auto pointer =  db.getUniqueCategories().begin();
         std::advance(pointer,i);
         db.setColorCategories(*pointer, Color::color_list[cor]);
     }
+    }else{
+          for(int i = 0; i  < db.getUniqueCategories().size(); i++){
+        int cor = 15;
+        auto pointer =  db.getUniqueCategories().begin();
+        std::advance(pointer,i);
+        db.setColorCategories(*pointer, Color::color_list[cor]);
+    }
+    }
 }
 
 
-void checkNumberMaxBar(RunningOpt& RO, DataBase db){
 
-     const BarChart cha = db.getChartItens().at(0);
-    int n_bars = cha.getBarItens().size();
-        if(RO.numberBar > n_bars){
-            RO.numberBar = n_bars;
-        }
-}
-
-
-
-
+/*!
+ * Class responsable for controling the animation process,
+ * managing data, initilize and welcoming process.
+ */
 class AnimationController {
     private:
     int currentframe{0};
     bool over{false};
     DataBase database;
     public:
+    
+/*!
+* Inicialization process, it will take the arguments of the user and
+* pass to the program.
+*
+* @param argc Number of command-line arguments. 
+* @param argv Vector with the arguments.
+* @param RO Structure containing runtime options.
+*/
     void initialize(int argc, char* argv[] ,RunningOpt& RO){
     
     if(argc == 1){
@@ -68,6 +79,11 @@ class AnimationController {
         
         if(i+1 < argc){
          RO.numberBar = std::stoi(argv[i+1]);
+            if(RO.numberBar > 15){
+                RO.numberBar = 15;
+            }else if(RO.numberBar < 1){
+                RO.numberBar = 1;
+            }
          i++;
         }else{
             std::cerr << "Missing argument";
@@ -77,6 +93,11 @@ class AnimationController {
     else if (arg == "-f") {
         if(i+1 < argc){
             RO.fps = std::stoi(argv[i+1]);
+            if(RO.fps > 24){
+                RO.fps = 24;
+            }else if(RO.fps < 1){
+                RO.fps = 1;
+            }
             i++;
         }else{
             std::cerr << "Missing argument";
@@ -92,46 +113,54 @@ class AnimationController {
     
     }
 
+
+/*!
+* Process events and manages the welcoming process.
+*
+* @param RO Structure containing runtime options.
+* @param es Struct that controls the welcoming process.
+*/
     void process_events(RunningOpt& RO, Estado& es){
         if(es.bemvindo){
-            //Adicionar ler arquivo aqui
-            //dar um cout que esta preparando para ler o arquivo
             bemvindo1(RO);
             database.readfile(RO);
             corCategorias(database);
-            checkNumberMaxBar(RO,database);
             es.bemvindo = false;
             es.lendo = true;
 
         }else if(es.lendo){
             bemvindo2(database,RO);
-            //Esperar pelo enter tbm
-            std::cin.get();
             for(int i = 0; i < 100; i++){
                 std::cout << std::endl;
             }
             es.lendo = false;
-        }else{
-            //Tempo de espera  é aqui
         }
         
     }
-
+/*!
+* Updates the frame
+*/
     void update(){
         currentframe++;
        
     }
-
+/*!
+* Renders the bar chart in the terminal
+* Displays:
+* - Title
+* - TimeStamp
+* - Colored bars
+* - Labels
+* - legend
+* - data source
+*
+* @param RO Structure containing runtime options.
+*/
     void render(RunningOpt RO){
-        //Substituir os numeros  para um so que o usario possa escolher
-        //Aqui que vai incrementar para animacao
-        
-        // std::cout << "\033[H";
 
         BarChart barra = database.getChartItens().at(currentframe);
         
         std::cout << std::endl;
-        //center
         for(int i = 0; i < (RO.width/2) - database.getTitle().size()/2;i++){
             std::cout<< " ";
         }
@@ -148,34 +177,33 @@ class AnimationController {
 
         int maxTamBarra = (RO.width/2);
         for(int i = 0; i  < RO.numberBar; i++){
-           // std::cout << "\033[K";
 
             std::string n_cat = barra.getBarItens().at(i).category;
 
             double div = (static_cast<double>(barra.getBarItens().at(i).value) / barra.getBarItens().at(0).value);
             float tamBarra =  div * maxTamBarra; 
             for(int k = 0; k < tamBarra; k++){
-                std::cout << Color::tcolor("█",database.getColorCategories().at(n_cat),Color::BOLD);//A cor tem que mudar dependendo da categoria para isso tem que fazer uma liste cores e relacionar com a categoria
+                std::cout << Color::tcolor("█",database.getColorCategories().at(n_cat),Color::BOLD);
             }
             std::cout << " " << Color::tcolor(barra.getBarItens().at(i).label, database.getColorCategories().at(n_cat),Color::BOLD) << "  [" <<  barra.getBarItens().at(i).value <<"]";
             std::cout << std::endl << std::endl;
 
         }
-
-        //Aqui tem que representar os numeros   
+      
          for(int i = 0; i < RO.width;i++){
             std::cout<< Color::tcolor("-",Color::BOLD);
         }
-        std::cout << std::endl << std::endl;
+        std::cout << std::endl;
+
+        std::cout << std::endl;
         std::cout << Color::tcolor(database.getLabel(),Color::BRIGHT_YELLOW);
         std::cout << std::endl << std::endl;
 
         std::cout << Color::tcolor(database.getSource(),Color::BOLD);
         std::cout << std::endl;
 
-        if(RO.width > database.getUniqueCategories().size()*4){
+        if(database.getUniqueCategories().size() < Color::color_list.size()){
         for(int i = 0; i < database.getUniqueCategories().size();i++){
-            //Aqui botar as categorias e sua cor
             auto pointer =  database.getUniqueCategories().begin();
             std::advance(pointer,i);
             std::cout << Color::tcolor("█",database.getColorCategories().at(*pointer),Color::BOLD) << ": " << Color::tcolor(*pointer,database.getColorCategories().at(*pointer),Color::BOLD);
@@ -188,7 +216,9 @@ class AnimationController {
     
 
     }
-
+/*
+* Checks if it already displayed all ChartItens
+*/
     bool is_over(){
          if(currentframe < database.getChartItens().size()-1){
             return false;

@@ -35,19 +35,18 @@
 #include <thread>
 #include "bcram.h"
 
-//deixar a font-size do termianl 20 para default
+
 
 int main(int argc, char **argv) {
   AnimationController animation;
   RunningOpt RO;
   Estado estado;
-  // Parse CLI options or .INI file.
+  
   animation.initialize(argc, argv,RO);
   animation.process_events(RO, estado);
   animation.process_events(RO, estado);
-  //animation.update(RO);
-//  std::cout << "\033[?25l";
-  // The Game Loop architecture or design pattern.
+
+
    while (!animation.is_over()) {
      animation.process_events(RO, estado);
      animation.update();
@@ -56,6 +55,6 @@ int main(int argc, char **argv) {
 
      std::this_thread::sleep_for(std::chrono::milliseconds(1000/RO.fps));
    }
- // std::cout << "\033[?25h" << std::flush;
+ 
   return EXIT_SUCCESS;
 }

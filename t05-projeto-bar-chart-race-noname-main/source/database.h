@@ -9,24 +9,26 @@
 #include <filesystem>
 #include <unordered_map>
 #include <stdlib.h>
-#include "text_color.h"//nao consegui incluir quando text_color.h tava na libs ver isso depois
+#include "text_color.h"
 #include <filesystem>
 #include "charItens.h"
 namespace fs = std::filesystem;
 
+/*!
+ * Represents the main database of bar charts.
+ */
 class DataBase{
     private:
-    std::string title; // Titulo do gráfico
-    std::string label; // Rótulo 
-    std::string source; // A fonte da informação
-    std::vector<BarChart> ChartItens; // Vector de BarCharts(gráficos em determinados instantes)
+    std::string title; 
+    std::string label; 
+    std::string source; 
+    std::vector<BarChart> ChartItens;
     
-    std::set<std::string> uniqueCategories; // Categorias
-    //std::vector<Color::value_t> colorCategories; //Cor Categoria
+    std::set<std::string> uniqueCategories;
     std::unordered_map<std::string,Color::value_t> colorCategories;
 
     public:
-    // Métodos setters para acessar os elementos da classe 
+ 
     void setTitle(const std::string& title){
         this->title = title;
     }
@@ -49,7 +51,7 @@ class DataBase{
     }
 
     
-    // Métodos getters para retornar os elementos da classe
+
     std::string getTitle() const{
         return this->title;
     }
@@ -73,7 +75,18 @@ class DataBase{
     const std::unordered_map<std::string, Color::value_t>& getColorCategories() const{
         return this -> colorCategories;
     }
-   
+
+/*!
+* Parses a line of a .txt file.
+*
+* @param line Input line
+* @param time_stamp Timestamp string
+* @param bar_label Bar label
+* @param other_info Other information
+* @param value Numeric value
+* @param category Category string
+* @return true if parsing was successful
+*/
     bool parseLine(const std::string& line,
                    std::string& time_stamp,
                    std::string& bar_label, 
@@ -118,8 +131,13 @@ class DataBase{
                 return true;
         
                    }
-   
-    //Ler o arquivo
+
+/*!
+* Reads a data file and put in the database.
+*
+* @param RunningOption Struct containing runtime options
+* @return true if file was read
+*/
     bool readfile(RunningOpt& RunningOption){
         
         std::ifstream file(RunningOption.fileName);
@@ -173,17 +191,25 @@ class DataBase{
     }
 
 };
-
+/*
+* Prints the help command
+*/
 void help(){
 std::cout << "Usage: bcr [<options>] <input_data_file>" << std::endl
     << "  Bar Chart Race options:" << std::endl
-    << "      -b <num>  Number of bars printed in a single chart." << std::endl
-    << "                The valid range depends on the terminal's height and font size. Default value is 5." << std::endl
-    << "      -f <num>  Animation speed in frames per second (fps)." << std::endl
-    << "                Valid range is [1, 48]. Default value is 24." << std::endl;
+    << "      -b <num>  Max # of bars in a single char." << std::endl
+    << "                Valid range is [1, 15]. Default value is 5." << std::endl
+    << "      -f <num>  Animation speed in fps (frames per second)." << std::endl
+    << "                Valid range is [1, 24]. Default value is 24." << std::endl;
 
 
 }
+
+/*!
+* Displays the welcome message before reading the input file.
+*
+* @param RO Structure containing runtime options.
+*/
 
 void bemvindo1(RunningOpt RO){
     std::cout << std::endl;
@@ -206,6 +232,12 @@ void bemvindo1(RunningOpt RO){
     std::cout << Color::tcolor(">>> Processing data, please wait.",Color::GREEN,Color::BOLD) << std::endl;
 }
 
+/*!
+* Displays information after the input file has been successfully read and wait for enter to finish the function.
+* 
+* @param db Reference to the Database containing the categories
+* @param RO Structure containing runtime options.
+*/
 void bemvindo2(DataBase db,RunningOpt RO){
 
     std::cout << Color::tcolor(">>> Input file successfuly read.",Color::GREEN,Color::BOLD) << std::endl << std::endl;

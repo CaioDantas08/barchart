@@ -18,6 +18,10 @@ miguel.rusch.r@gmail.com
 Lista aqui os problemas encontrados (se houve algum) e as
 possíveis limitações do programa.
 
+A maior limitacao é que ele precisa de um arquivo com a formatacao certa, outra limitaca é a falta
+de ajustar o tamanho do grafico como um todo por exemplo se a tela for menor do que o esperado pode
+acabar causando bugs visuais. 
+
 # Grading
 
 <!-- TODO -->
@@ -34,10 +38,12 @@ Display a summary of the running options (set by the user or default values) _be
 The project contains at least two classes | 10 | 10
 Create individual bar charts containing all data items for a single date | 10 | 10
 Run the bar chart animation at the correct speed | 10  | 10
-The bar chart anatomy is complete and correct | 30 | 30
+The bar chart anatomy is complete and correct | 30 | 25
 Program handles errors properly | 10 | 10
 
 # Compiling and Runnig
 
 <!-- TODO -->
 Indique aqui como compilar e executar seu programa.
+Para compilar: g++ -std=c++17 bcram.h charItens.h database.h main.cpp -o bcr 
+Para executar: ./bcr -b 12 -f 100 ./bcr_dataset/data/"filename".txt
