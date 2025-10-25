@@ -86,7 +86,7 @@ class AnimationController {
             }
          i++;
         }else{
-            std::cerr << "Missing argument";
+           throw std::runtime_error("MISSING ARGUMENT");
         }
       
     }
@@ -100,14 +100,14 @@ class AnimationController {
             }
             i++;
         }else{
-            std::cerr << "Missing argument";
+            throw std::runtime_error("MISSING ARGUMENT");
         }
       
     }else if (arg[0] != '-') {
         
       fs::path dirpath = argv[i];
       if (fs::exists(dirpath)) {RO.fileName = dirpath;}
-      else {std::cerr << "File path " << dirpath.filename() << " does not exist."; break;}
+      else {throw std::runtime_error("NO FILE FOUND");}
     }
   }
     

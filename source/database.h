@@ -244,7 +244,7 @@ void bemvindo2(DataBase db,RunningOpt RO){
 
     //Diz quantos charts tem e quantas barras ao total
     if (db.getChartItens().empty()){
-    std::cerr << "Erro: Nenhum dado foi carregado!" << std::endl;
+    throw std::runtime_error("NO FILE FOUND");
     return;
     }
    

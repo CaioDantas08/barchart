@@ -46,4 +46,4 @@ Program handles errors properly | 10 | 10
 <!-- TODO -->
 Indique aqui como compilar e executar seu programa.
 Para compilar: g++ -std=c++17 bcram.h charItens.h database.h main.cpp -o bcr 
-Para executar: ./bcr -b 12 -f 100 ./bcr_dataset/data/"filename".txt
+Para executar: ../bcr -b 12 -f 100 ./bcr_dataset/data/"filename".txt
